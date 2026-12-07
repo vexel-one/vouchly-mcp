@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "eu.vouchly/mcp-server",
+  "name": "io.github.vexel-one/vouchly-mcp",
   "title": "Vouchly Spend Guardrails",
-  "description": "Deterministic pre-purchase spend guardrails, 1-click human approvals, and automatic Moneybird pre-accounting for AI procurement agents.",
+  "description": "Deterministic spend guardrails, 1-click human approvals, and Moneybird sync for AI agents.",
   "websiteUrl": "https://vouchly.eu",
   "repository": {
     "url": "https://github.com/vexel-one/vouchly-mcp",
