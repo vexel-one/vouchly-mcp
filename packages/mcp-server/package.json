@@ -1,0 +1,54 @@
+{
+  "name": "@vouchly/mcp-server",
+  "version": "0.1.1",
+  "description": "Official Vouchly Model Context Protocol (MCP) server for deterministic AI agent spend guardrails and 1-click human approvals.",
+  "license": "MIT",
+  "homepage": "https://github.com/vexel-one/vouchly-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vexel-one/vouchly-mcp.git",
+    "directory": "packages/mcp-server"
+  },
+  "bugs": {
+    "url": "https://github.com/vexel-one/vouchly-mcp/issues"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "vouchly-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "server.json",
+    "smithery.yaml"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "vouchly",
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "procurement",
+    "spend-controls",
+    "guardrails"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}

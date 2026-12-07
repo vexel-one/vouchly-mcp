@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "vouchly": {
+      "command": "npx",
+      "args": ["-y", "@vouchly/mcp-server"],
+      "env": {
+        "VOUCHLY_API_KEY": "vch_live_your_api_key",
+        "VOUCHLY_API_URL": "https://api.vouchly.eu"
+      }
+    }
+  }
+}

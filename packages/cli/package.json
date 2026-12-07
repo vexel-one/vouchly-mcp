@@ -1,0 +1,47 @@
+{
+  "name": "@vouchly/cli",
+  "version": "0.1.1",
+  "description": "Official Vouchly CLI for configuring AI agent spend guardrails, checking workspace status, testing mandates, and wiring up @vouchly/mcp-server.",
+  "license": "MIT",
+  "homepage": "https://github.com/vexel-one/vouchly-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vexel-one/vouchly-mcp.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/vexel-one/vouchly-mcp/issues"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "vouchly": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "vouchly",
+    "cli",
+    "ai-agents",
+    "mcp",
+    "procurement",
+    "spend-controls"
+  ],
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}

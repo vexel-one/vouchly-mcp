@@ -1,0 +1,273 @@
+{
+  "name": "Vouchly AI Procurement Guardrail & Moneybird Sync",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-procurement-order",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "trigger-webhook",
+      "name": "AI Procurement Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.VOUCHLY_API_URL || 'https://api.vouchly.eu') + '/api/mandates' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.VOUCHLY_API_KEY }}"
+            },
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ 'n8n-' + ($json.body.orderId || $execution.id) }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ agentName: $json.body.agentName || 'n8n-procurement-agent', supplierName: $json.body.supplierName, amount: Number($json.body.amount), currency: $json.body.currency || 'EUR', description: $json.body.description }) }}",
+        "options": {}
+      },
+      "id": "vouchly-request-mandate",
+      "name": "Vouchly: Request Purchase Mandate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "APPROVED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "APPROVED"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "PENDING_APPROVAL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PENDING_APPROVAL"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "REJECTED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "REJECTED"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "route-mandate-status",
+      "name": "Route Mandate Decision",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "amount": 30,
+        "unit": "seconds"
+      },
+      "id": "wait-human-approval",
+      "name": "Wait 30s for 1-Click Approval",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [980, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ ($env.VOUCHLY_API_URL || 'https://api.vouchly.eu') + '/api/mandates/' + $json.mandateId }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.VOUCHLY_API_KEY }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "poll-mandate-status",
+      "name": "Vouchly: Poll Mandate Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1220, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-order-result",
+              "name": "result",
+              "value": "={{ 'Approved PO ' + $json.poNumber + ' ready for supplier execution (Moneybird draft invoice sync handled automatically by Vouchly).' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "execute-approved-order",
+      "name": "Execute Supplier Order (Approved)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1480, 140]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-rejected-result",
+              "name": "result",
+              "value": "={{ 'Order blocked by Vouchly policy (' + $json.poNumber + '): ' + ($json.reason || 'Rejected') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "handle-rejected-order",
+      "name": "Log Policy Rejection",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1480, 480]
+    }
+  ],
+  "connections": {
+    "AI Procurement Trigger": {
+      "main": [
+        [
+          {
+            "node": "Vouchly: Request Purchase Mandate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vouchly: Request Purchase Mandate": {
+      "main": [
+        [
+          {
+            "node": "Route Mandate Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Mandate Decision": {
+      "main": [
+        [
+          {
+            "node": "Execute Supplier Order (Approved)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 30s for 1-Click Approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Policy Rejection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 30s for 1-Click Approval": {
+      "main": [
+        [
+          {
+            "node": "Vouchly: Poll Mandate Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vouchly: Poll Mandate Status": {
+      "main": [
+        [
+          {
+            "node": "Route Mandate Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
