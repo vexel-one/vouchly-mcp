@@ -1,6 +1,7 @@
 {
   "name": "@vouchly/mcp-server",
-  "version": "0.1.1",
+  "mcpName": "io.github.vexel-one/vouchly-mcp",
+  "version": "0.1.2",
   "description": "Official Vouchly Model Context Protocol (MCP) server for deterministic AI agent spend guardrails and 1-click human approvals.",
   "license": "MIT",
   "homepage": "https://github.com/vexel-one/vouchly-mcp#readme",

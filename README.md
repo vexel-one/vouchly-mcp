@@ -7,6 +7,7 @@ Official open-source packages and runnable starter integrations for [Vouchly](ht
 - **Public API Docs:** https://vouchly.eu/docs
 - **LLM Discovery Index:** https://vouchly.eu/llms.txt & https://vouchly.eu/llms-full.txt
 - **Free Developer Sandbox (50 mandates/mo, no credit card):** https://vouchly.eu/billing
+- **Glama MCP Directory:** [![Vouchly MCP server](https://glama.ai/mcp/servers/vexel-one/vouchly-mcp/badges/score.svg)](https://glama.ai/mcp/servers/vexel-one/vouchly-mcp)
 
 ---
 
