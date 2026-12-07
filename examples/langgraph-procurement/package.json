@@ -1,0 +1,20 @@
+{
+  "name": "vouchly-langgraph-procurement-example",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "LangGraph TypeScript procurement agent gated by Vouchly pre-purchase spend guardrails.",
+  "scripts": {
+    "start": "tsx agent.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@langchain/core": "^0.3.42",
+    "@langchain/langgraph": "^0.2.59"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

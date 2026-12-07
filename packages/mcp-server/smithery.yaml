@@ -1,0 +1,28 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - vouchlyApiKey
+    properties:
+      vouchlyApiKey:
+        type: string
+        title: Vouchly API Key
+        description: Agent API key generated in your Vouchly dashboard (https://vouchly.eu/dashboard).
+      vouchlyApiUrl:
+        type: string
+        title: Vouchly API URL
+        description: Optional Vouchly API base URL (defaults to https://api.vouchly.eu).
+        default: https://api.vouchly.eu
+  commandFunction: |-
+    (config) => ({
+      command: "npx",
+      args: ["-y", "@vouchly/mcp-server"],
+      env: {
+        VOUCHLY_API_KEY: config.vouchlyApiKey,
+        ...(config.vouchlyApiUrl ? { VOUCHLY_API_URL: config.vouchlyApiUrl } : {})
+      }
+    })
+  exampleConfig:
+    vouchlyApiKey: vch_live_your_api_key
+    vouchlyApiUrl: https://api.vouchly.eu

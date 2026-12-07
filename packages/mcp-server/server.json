@@ -1,0 +1,41 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "eu.vouchly/mcp-server",
+  "title": "Vouchly Spend Guardrails",
+  "description": "Deterministic pre-purchase spend guardrails, 1-click human approvals, and automatic Moneybird pre-accounting for AI procurement agents.",
+  "websiteUrl": "https://vouchly.eu",
+  "repository": {
+    "url": "https://github.com/vexel-one/vouchly-mcp",
+    "source": "github",
+    "subfolder": "packages/mcp-server"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@vouchly/mcp-server",
+      "version": "0.1.1",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "VOUCHLY_API_KEY",
+          "description": "Agent API key generated in your Vouchly workspace (https://vouchly.eu/dashboard).",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "VOUCHLY_API_URL",
+          "description": "Optional Vouchly API base URL (defaults to https://api.vouchly.eu).",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "https://api.vouchly.eu",
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
