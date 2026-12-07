@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  verify:
+    name: Build & Verify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build & verify @vouchly/mcp-server
+        if: hashFiles('packages/mcp-server/package.json') != ''
+        run: |
+          npm --prefix packages/mcp-server install
+          npm --prefix packages/mcp-server run build
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"ci-check","version":"1.0.0"}}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' \
+            | env -u VOUCHLY_API_KEY node packages/mcp-server/dist/index.js \
+            | grep -q "request_purchase_mandate"
+
+      - name: Build & verify @vouchly/cli
+        if: hashFiles('packages/cli/package.json') != ''
+        run: |
+          npm --prefix packages/cli install
+          npm --prefix packages/cli run build
+          node packages/cli/dist/index.js --help | grep -q "vouchly init"
+
+      - name: Typecheck LangGraph starter example
+        if: hashFiles('examples/langgraph-procurement/package.json') != ''
+        run: |
+          npm --prefix examples/langgraph-procurement install
+          npm --prefix examples/langgraph-procurement run typecheck
+
+      - name: Validate JSON metadata & templates
+        run: |
+          node -e '
+            const fs = require("fs");
+            const files = [
+              "packages/mcp-server/server.json",
+              "examples/mcp-quickstart/claude_desktop_config.json",
+              "examples/mcp-quickstart/.cursor/mcp.json",
+              "examples/n8n-procurement-workflow/workflow.json",
+            ];
+            for (const f of files) {
+              if (fs.existsSync(f)) {
+                JSON.parse(fs.readFileSync(f, "utf8"));
+                console.log("Valid JSON:", f);
+              }
+            }
+          '
