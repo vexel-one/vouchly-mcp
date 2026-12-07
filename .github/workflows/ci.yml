@@ -50,6 +50,7 @@ jobs:
           node -e '
             const fs = require("fs");
             const files = [
+              "glama.json",
               "packages/mcp-server/server.json",
               "examples/mcp-quickstart/claude_desktop_config.json",
               "examples/mcp-quickstart/.cursor/mcp.json",
@@ -62,3 +63,13 @@ jobs:
               }
             }
           '
+
+      - name: Build & smoke-test Docker image over stdio (no API key)
+        run: |
+          docker build -t vouchly-mcp:test .
+          OUTPUT=$(printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"docker-ci","version":"1.0.0"}}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' \
+            | docker run -i --rm vouchly-mcp:test)
+          echo "$OUTPUT"
+          echo "$OUTPUT" | grep -q "request_purchase_mandate"
+          echo "$OUTPUT" | grep -q "check_mandate_status"
+          echo "$OUTPUT" | grep -q "get_spend_policy"

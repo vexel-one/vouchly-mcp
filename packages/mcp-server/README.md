@@ -27,3 +27,10 @@ Optionally set `VOUCHLY_API_URL` (defaults to `https://api.vouchly.eu`).
 - `get_spend_policy` — Inspect approved suppliers, remaining monthly budget, auto-approve limits, and plan quota.
 - `request_purchase_mandate` — Submit a pre-purchase mandate with automatic UUID `Idempotency-Key` generation.
 - `check_mandate_status` — Poll whether a `PENDING_APPROVAL` order was approved or rejected by a human.
+
+## Docker (Glama / Self-Hosted Stdio)
+
+```bash
+docker build -t vouchly-mcp .
+docker run -i --rm -e VOUCHLY_API_KEY="vch_live_your_api_key" vouchly-mcp
+```
