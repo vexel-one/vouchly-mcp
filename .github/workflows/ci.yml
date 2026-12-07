@@ -50,6 +50,7 @@ jobs:
           node -e '
             const fs = require("fs");
             const files = [
+              "gemini-extension.json",
               "glama.json",
               "packages/mcp-server/server.json",
               "examples/mcp-quickstart/claude_desktop_config.json",

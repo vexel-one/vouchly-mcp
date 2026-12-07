@@ -1,0 +1,16 @@
+{
+  "name": "vouchly",
+  "version": "0.1.2",
+  "description": "Deterministic spend guardrails, supplier whitelists, 1-click human approvals, and Moneybird draft invoice sync for AI agents.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "vouchly": {
+      "command": "npx",
+      "args": ["-y", "@vouchly/mcp-server"],
+      "env": {
+        "VOUCHLY_API_KEY": "${VOUCHLY_API_KEY}",
+        "VOUCHLY_API_URL": "${VOUCHLY_API_URL}"
+      }
+    }
+  }
+}
