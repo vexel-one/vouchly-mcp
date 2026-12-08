@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:n8n": "npm --prefix packages/n8n-nodes-vouchly run build",
+    "test:n8n": "npm --prefix packages/n8n-nodes-vouchly test",
     "test": "vitest run"
   },
   "devDependencies": {
