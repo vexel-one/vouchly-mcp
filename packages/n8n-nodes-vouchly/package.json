@@ -1,0 +1,58 @@
+{
+  "name": "n8n-nodes-vouchly",
+  "version": "0.1.0",
+  "description": "Official n8n community node and AI Agent tool for Vouchly pre-purchase spend guardrails",
+  "keywords": [
+    "n8n-community-node-package",
+    "vouchly",
+    "ai-agents",
+    "procurement",
+    "guardrails",
+    "moneybird"
+  ],
+  "license": "MIT",
+  "homepage": "https://vouchly.eu",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vexel-one/vouchly-mcp.git",
+    "directory": "packages/n8n-nodes-vouchly"
+  },
+  "bugs": {
+    "url": "https://github.com/vexel-one/vouchly-mcp/issues"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/VouchlyApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Vouchly/Vouchly.node.js"
+    ]
+  },
+  "scripts": {
+    "build": "tsc && node -e \"const fs=require('fs');fs.mkdirSync('dist/nodes/Vouchly',{recursive:true});fs.copyFileSync('src/nodes/Vouchly/vouchly.svg','dist/nodes/Vouchly/vouchly.svg');\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "n8n-workflow": "^1.82.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.2.4"
+  }
+}

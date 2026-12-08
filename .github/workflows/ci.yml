@@ -8,6 +8,7 @@ on:
   pull_request:
     branches:
       - main
+      - staging
 
 jobs:
   verify:
@@ -39,6 +40,19 @@ jobs:
           npm --prefix packages/cli run build
           node packages/cli/dist/index.js --help | grep -q "vouchly init"
 
+      - name: Build & verify n8n-nodes-vouchly
+        if: hashFiles('packages/n8n-nodes-vouchly/package.json') != ''
+        run: |
+          npm --prefix packages/n8n-nodes-vouchly install --ignore-scripts
+          npm --prefix packages/n8n-nodes-vouchly run build
+          npm --prefix packages/n8n-nodes-vouchly test
+          (cd packages/n8n-nodes-vouchly && npm pack --dry-run)
+
+      - name: Run unit tests (Vitest)
+        run: |
+          npm install
+          npm test
+
       - name: Typecheck LangGraph starter example
         if: hashFiles('examples/langgraph-procurement/package.json') != ''
         run: |
@@ -50,6 +64,7 @@ jobs:
           node -e '
             const fs = require("fs");
             const files = [
+              "gemini-extension.json",
               "glama.json",
               "packages/mcp-server/server.json",
               "examples/mcp-quickstart/claude_desktop_config.json",
